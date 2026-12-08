@@ -1,0 +1,31 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import chart, empty with context %}
+{% block title %}Top customers{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Top customers</h1><p>Your best customers by tickets and by the commission they brought you.</p></div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <div class="card-head"><h2>By tickets · past 6 months</h2></div>
+    {% if by_tickets %}
+      {{ chart({'type': 'bar', 'labels': t_labels, 'values': t_values, 'label': 'Tickets'}, small=True) }}
+      <table style="margin-top:1rem">
+        <tr><th>#</th><th>Customer</th><th class="num">Tickets</th></tr>
+        {% for r in by_tickets %}<tr><td><span class="rank r{{ loop.index }}">{{ loop.index }}</span></td><td><b>{{ r.name }}</b><br><span class="muted small">{{ r.email }}</span></td><td class="num">{{ r.tickets }}</td></tr>{% endfor %}
+      </table>
+    {% else %}{{ empty('inbox', 'No tickets sold in the past 6 months.') }}{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>By commission · past year</h2></div>
+    {% if by_commission %}
+      {{ chart({'type': 'bar', 'labels': c_labels, 'values': c_values, 'label': 'Commission', 'money': True, 'color': '#f59e0b'}, small=True) }}
+      <table style="margin-top:1rem">
+        <tr><th>#</th><th>Customer</th><th class="num">Commission</th></tr>
+        {% for r in by_commission %}<tr><td><span class="rank r{{ loop.index }}">{{ loop.index }}</span></td><td><b>{{ r.name }}</b><br><span class="muted small">{{ r.email }}</span></td><td class="num">{{ r.commission|money }}</td></tr>{% endfor %}
+      </table>
+    {% else %}{{ empty('inbox', 'No commission in the past year.') }}{% endif %}
+  </div>
+</div>
+{% endblock %}

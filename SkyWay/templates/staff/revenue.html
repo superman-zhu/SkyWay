@@ -1,0 +1,25 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import chart, empty with context %}
+{% block title %}Revenue comparison{% endblock %}
+{% macro split(title, d, i) %}
+<div class="card">
+  <div class="card-head"><h2>{{ title }}</h2><span class="small muted">total {{ (d + i)|money }}</span></div>
+  {% if d + i > 0 %}
+    {{ chart({'type': 'doughnut', 'labels': ['Direct sales', 'Indirect sales (agents)'], 'values': [d, i], 'money': True}, small=True) }}
+    <dl class="kv" style="margin-top:1rem">
+      <dt>Direct sales</dt><dd>{{ d|money }} ({{ '%.1f'|format(100 * d / (d + i)) }}%)</dd>
+      <dt>Indirect sales</dt><dd>{{ i|money }} ({{ '%.1f'|format(100 * i / (d + i)) }}%)</dd>
+    </dl>
+  {% else %}{{ empty('pie', 'No revenue in this period.') }}{% endif %}
+</div>
+{% endmacro %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Revenue comparison</h1><p>Revenue from direct sales (customers buying themselves) vs indirect sales (through booking agents).</p></div>
+</div>
+<div class="grid g2">
+  {{ split('Last month', m_direct, m_indirect) }}
+  {{ split('Last year', y_direct, y_indirect) }}
+</div>
+{% endblock %}

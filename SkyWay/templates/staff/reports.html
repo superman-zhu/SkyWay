@@ -1,0 +1,22 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import date_range_form, chart with context %}
+{% block title %}Ticket reports{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Ticket reports</h1><p>Number of {{ my_airline }} tickets sold, based on the purchase date.</p></div>
+</div>
+<div class="grid g3" style="margin-bottom:1.25rem">
+  <div class="stat"><span class="stat-ic">{{ icon('calendar', 20) }}</span><div class="label">Last month</div><div class="value">{{ last_month }}</div><div class="sub">tickets in the past 30 days</div></div>
+  <div class="stat amber"><span class="stat-ic">{{ icon('calendar', 20) }}</span><div class="label">Last year</div><div class="value">{{ last_year }}</div><div class="sub">tickets in the past 365 days</div></div>
+  <div class="stat green"><span class="stat-ic">{{ icon('calendar', 20) }}</span><div class="label">Selected range</div><div class="value">{{ total }}</div><div class="sub">{{ start }} → {{ end }}</div></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Date range</h2></div>
+  {{ date_range_form(url_for('staff.reports'), start, end, extra_note='Default range: the past year.') }}
+</div>
+<div class="card">
+  <div class="card-head"><h2>Month-wise tickets sold</h2><span class="small muted">{{ start }} → {{ end }}</span></div>
+  {{ chart({'type': 'bar', 'labels': labels, 'values': values, 'label': 'Tickets sold'}) }}
+</div>
+{% endblock %}

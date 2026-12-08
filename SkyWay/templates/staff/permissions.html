@@ -1,0 +1,32 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Permissions{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Staff permissions</h1><p>Admin: create flights, add airplanes / airports / agents, grant permissions. Operator: change flight status.</p></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Grant a permission</h2></div>
+  {% if is_admin %}
+  <form method="post">
+    <div class="form-row">
+      <div class="field"><label>Staff member of {{ my_airline }}</label>
+        <select name="username" required>{% for m in members %}<option value="{{ m.username }}">{{ m.username }} · {{ m.first_name }} {{ m.last_name }}</option>{% endfor %}</select></div>
+      <div class="field" style="flex:0 1 220px"><label>Permission</label>
+        <select name="permission"><option>Operator</option><option>Admin</option></select></div>
+      <div style="flex:0 0 auto"><button class="btn">Grant</button></div>
+    </div>
+  </form>
+  {% else %}<div class="lock-note">{{ icon('lock', 16) }}Granting permissions needs the <b>Admin</b> permission.</div>{% endif %}
+</div>
+<div class="card">
+  <div class="card-head"><h2>Staff of {{ my_airline }}</h2></div>
+  <div class="table-wrap"><table>
+    <tr><th>Username</th><th>Name</th><th>Permissions</th></tr>
+    {% for m in members %}
+    <tr><td><b>{{ m.username }}</b>{% if m.username == current_user %} <span class="muted small">(you)</span>{% endif %}</td><td>{{ m.first_name }} {{ m.last_name }}</td>
+      <td>{% if m.perms %}{% for p in m.perms.split(', ') %}<span class="pill on">{{ p }}</span>{% endfor %}{% else %}<span class="pill">none</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endblock %}

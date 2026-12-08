@@ -1,0 +1,30 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import empty with context %}
+{% block title %}Airplanes{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Airplanes</h1><p>All airplanes owned by {{ my_airline }}.</p></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Add an airplane</h2></div>
+  {% if is_admin %}
+  <form method="post">
+    <div class="form-row">
+      <div class="field" style="flex:0 1 220px"><label>Airplane ID</label><input type="number" name="id" min="1" value="{{ next_id }}" required></div>
+      <div class="field" style="flex:0 1 220px"><label>Number of seats</label><input type="number" name="seats" min="1" required placeholder="e.g. 250"></div>
+      <div style="flex:0 0 auto"><button class="btn">Add airplane</button></div>
+    </div>
+  </form>
+  {% else %}<div class="lock-note">{{ icon('lock', 16) }}Adding airplanes needs the <b>Admin</b> permission.</div>{% endif %}
+</div>
+<div class="card">
+  <div class="card-head"><h2>{{ planes|length }} airplane(s)</h2></div>
+  {% if planes %}
+  <div class="table-wrap"><table>
+    <tr><th>Airplane ID</th><th class="num">Seats</th><th class="num">Flights scheduled</th></tr>
+    {% for p in planes %}<tr><td><b>#{{ p.id }}</b></td><td class="num">{{ p.seats }}</td><td class="num">{{ p.flights }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}{{ empty('plane', 'No airplanes yet.') }}{% endif %}
+</div>
+{% endblock %}

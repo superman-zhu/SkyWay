@@ -1,0 +1,47 @@
+{% extends "dash.html" if buy_mode else "base.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import search_form, flight_card, empty with context %}
+{% block title %}Search flights{% endblock %}
+{% block content %}
+{% if buy_mode %}{{ super() }}{% else %}{{ self.page() }}{% endif %}
+{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div>
+    <h1>{{ 'Search & book for a customer' if buy_mode == 'agent' else ('Search & buy tickets' if buy_mode == 'customer' else 'Upcoming flights') }}</h1>
+    <p>Search upcoming flights by source and destination city or airport, and date.</p>
+  </div>
+</div>
+<div class="card">
+  {% set action = url_for('customer.search') if buy_mode == 'customer' else (url_for('agent.search') if buy_mode == 'agent' else url_for('public_search')) %}
+  {{ search_form(action, airports, source, destination, day) }}
+</div>
+
+{% if buy_mode == 'agent' %}
+<div class="card" style="padding:.9rem 1.2rem">
+  <span class="small muted">You can book tickets for:</span>
+  {% for a in agent_airlines %}<span class="pill on">{{ a }}</span>{% else %}
+  <span class="lock-note" style="display:inline-block;margin-left:.5rem">You do not work for any airline yet, so you cannot book tickets. Ask an airline Admin to add you.</span>{% endfor %}
+</div>
+{% endif %}
+
+{% if buy_mode and not searched %}
+  <div class="card">{{ empty('compass', 'Enter a city, airport or date above. Leave everything empty and press Search to see all upcoming flights.') }}</div>
+{% else %}
+<div class="card">
+  <div class="card-head">
+    <h2>{{ flights|length }} flight{{ '' if flights|length == 1 else 's' }} found</h2>
+    <span class="small muted">
+      {% if source %}From <b>{{ source }}</b>{% endif %}
+      {% if destination %} to <b>{{ destination }}</b>{% endif %}
+      {% if day %} on <b>{{ day }}</b>{% endif %}
+    </span>
+  </div>
+  {% for f in flights %}
+    {{ flight_card(f, buy_mode, agent_airlines or [], customers or []) }}
+  {% else %}
+    {{ empty('landing', 'No upcoming flights match your search. Try another city, airport or date.') }}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

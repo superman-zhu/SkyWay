@@ -1,0 +1,2 @@
+{% from "macros.html" import flight_card with context %}
+{% for f in flights %}{{ flight_card(f, mode='customer') }}{% endfor %}

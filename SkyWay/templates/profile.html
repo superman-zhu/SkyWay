@@ -1,0 +1,90 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% block title %}My profile{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>My profile</h1><p>Your account details and personal information.</p></div>
+</div>
+
+<div class="card avatar-card">
+  <div class="card-head"><h2>Profile photo</h2></div>
+  <div class="avatar-edit">
+    <div class="avatar xl" id="avatar-preview">{% if my_avatar %}<img src="{{ my_avatar }}" alt="">{% else %}{{ (display_name or current_user or '?')[0]|upper }}{% endif %}</div>
+    <div class="avatar-actions">
+      <form method="post" enctype="multipart/form-data" id="avatar-form">
+        <input type="hidden" name="action" value="avatar">
+        <input type="file" name="avatar" id="avatar-input" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+        <label for="avatar-input" class="btn ghost sm">{{ icon('edit', 14) }}Choose photo</label>
+        <button class="btn sm" id="avatar-save" hidden>Save photo</button>
+      </form>
+      {% if my_avatar %}
+      <form method="post"><input type="hidden" name="action" value="avatar_remove"><button class="btn ghost sm">Remove photo</button></form>
+      {% endif %}
+      <p class="small muted" id="avatar-hint">PNG, JPG, GIF or WebP, up to 2 MB. A square picture looks best.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Account</h2></div>
+  <div class="grid g3">
+    {% if role == 'customer' %}
+      <div class="field"><label>Email (login)</label><input value="{{ u.email }}" disabled></div>
+    {% elif role == 'agent' %}
+      <div class="field"><label>Email (login)</label><input value="{{ u.email }}" disabled></div>
+      <div class="field"><label>Booking agent ID</label><input value="{{ u.booking_agent_id }}" disabled></div>
+      <div class="field"><label>Works for</label>
+        <div>{% for a in airlines %}<span class="pill on">{{ a }}</span>{% else %}<span class="muted small">No airline yet. An airline Admin must add you.</span>{% endfor %}</div></div>
+    {% else %}
+      <div class="field"><label>Username (login)</label><input value="{{ u.username }}" disabled></div>
+      <div class="field"><label>Airline</label><input value="{{ u.airline_name }}" disabled></div>
+      <div class="field"><label>Permissions</label>
+        <div>{% for p in perms %}<span class="pill on">{{ p }}</span>{% else %}<span class="muted small">None</span>{% endfor %}</div></div>
+    {% endif %}
+  </div>
+  <p class="small muted" style="margin:.8rem 0 0">These fields identify your account and cannot be changed here.</p>
+</div>
+
+{% if role != 'agent' %}
+<div class="card">
+  <div class="card-head"><h2>Personal information</h2></div>
+  <form method="post">
+    <input type="hidden" name="action" value="info">
+    {% if role == 'customer' %}
+    <div class="grid g3">
+      <div class="field"><label>Name *</label><input name="name" value="{{ u.name or '' }}" required></div>
+      <div class="field"><label>Phone number</label><input name="phone_number" value="{{ u.phone_number or '' }}"></div>
+      <div class="field"><label>Date of birth</label><input type="date" name="date_of_birth" value="{{ u.date_of_birth or '' }}"></div>
+      <div class="field"><label>Building number</label><input name="building_number" value="{{ u.building_number or '' }}"></div>
+      <div class="field"><label>Street</label><input name="street" value="{{ u.street or '' }}"></div>
+      <div class="field"><label>City</label><input name="city" value="{{ u.city or '' }}"></div>
+      <div class="field"><label>State / province</label><input name="state" value="{{ u.state or '' }}"></div>
+      <div class="field"><label>Passport number</label><input name="passport_number" value="{{ u.passport_number or '' }}"></div>
+      <div class="field"><label>Passport expiration</label><input type="date" name="passport_expiration" value="{{ u.passport_expiration or '' }}"></div>
+      <div class="field"><label>Passport country</label><input name="passport_country" value="{{ u.passport_country or '' }}"></div>
+    </div>
+    {% else %}
+    <div class="grid g3">
+      <div class="field"><label>First name *</label><input name="first_name" value="{{ u.first_name or '' }}" required></div>
+      <div class="field"><label>Last name *</label><input name="last_name" value="{{ u.last_name or '' }}" required></div>
+      <div class="field"><label>Date of birth</label><input type="date" name="date_of_birth" value="{{ u.date_of_birth or '' }}"></div>
+    </div>
+    {% endif %}
+    <div style="margin-top:1rem"><button class="btn">Save changes</button></div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-head"><h2>Change password</h2></div>
+  <form method="post">
+    <input type="hidden" name="action" value="password">
+    <div class="grid g3">
+      <div class="field"><label>Current password</label><input type="password" name="current_password" required></div>
+      <div class="field"><label>New password</label><input type="password" name="new_password" minlength="6" required></div>
+      <div class="field"><label>Confirm new password</label><input type="password" name="confirm_password" minlength="6" required></div>
+    </div>
+    <div style="margin-top:1rem"><button class="btn">Change password</button></div>
+  </form>
+</div>
+{% endblock %}

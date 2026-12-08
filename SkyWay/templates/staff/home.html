@@ -1,0 +1,34 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import status_badge, empty with context %}
+{% block title %}Staff home{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>{{ my_airline }} operations</h1>
+    <p>Logged in as {{ display_name }} · permissions:
+      {% for p in my_perms %}<span class="pill on">{{ p }}</span>{% else %}<span class="pill">none</span>{% endfor %}</p></div>
+  {% if is_admin %}<a class="btn" href="{{ url_for('staff.create_flight') }}">{{ icon('plus', 16) }}Create flight</a>{% endif %}
+</div>
+{% if not my_perms %}
+<div class="lock-note" style="margin-bottom:1.25rem">You have no permissions yet. You can view flights and reports, but creating flights, changing status and admin actions need an Admin to grant you a permission.</div>
+{% endif %}
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="stat"><span class="stat-ic">{{ icon('takeoff', 20) }}</span><div class="label">Flights · next 30 days</div><div class="value">{{ n_upcoming }}</div></div>
+  <div class="stat sky"><span class="stat-ic">{{ icon('takeoff', 20) }}</span><div class="label">All future flights</div><div class="value">{{ stats.future }}</div></div>
+  <div class="stat amber"><span class="stat-ic">{{ icon('ticket', 20) }}</span><div class="label">Tickets sold · 30 days</div><div class="value">{{ stats.sold_month }}</div></div>
+  <div class="stat green"><span class="stat-ic">{{ icon('plane', 20) }}</span><div class="label">Airplanes / agents</div><div class="value">{{ stats.planes }} / {{ stats.agents }}</div></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Upcoming flights · next 30 days</h2><a class="link-arrow" href="{{ url_for('staff.flights') }}">Manage all flights{{ icon('arrow', 15) }}</a></div>
+  {% if upcoming %}
+  <div class="table-wrap"><table>
+    <tr><th>Flight</th><th>Route</th><th>Departure</th><th>Arrival</th><th>Plane</th><th>Sold</th><th>Status</th></tr>
+    {% for f in upcoming %}
+    <tr><td><b>{{ f.flight_num }}</b></td><td>{{ f.departure_airport }} → {{ f.arrival_airport }}<br><span class="muted small">{{ f.departure_city }} → {{ f.arrival_city }}</span></td>
+      <td>{{ f.departure_time|dt }}</td><td>{{ f.arrival_time|dt }}</td><td>#{{ f.airplane_id }}</td>
+      <td>{{ f.sold }}/{{ f.seats }}</td><td>{{ status_badge(f.status) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}{{ empty('takeoff', 'No flights in the next 30 days.') }}{% endif %}
+</div>
+{% endblock %}

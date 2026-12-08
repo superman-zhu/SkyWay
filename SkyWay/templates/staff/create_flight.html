@@ -1,0 +1,44 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import status_badge, empty with context %}
+{% block title %}Create flight{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Create a new flight</h1><p>The flight will be operated by {{ my_airline }}.</p></div>
+</div>
+<div class="card">
+  <form method="post">
+    <div class="grid g3">
+      <div class="field"><label>Flight number *</label><input name="flight_num" type="number" min="1" value="{{ form.flight_num or '' }}" required></div>
+      <div class="field"><label>Departure airport *</label>
+        <select name="departure_airport" required><option value="">Choose…</option>
+          {% for a in airports %}<option value="{{ a.name }}" {{ 'selected' if form.departure_airport == a.name }}>{{ a.name }} · {{ a.city }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Arrival airport *</label>
+        <select name="arrival_airport" required><option value="">Choose…</option>
+          {% for a in airports %}<option value="{{ a.name }}" {{ 'selected' if form.arrival_airport == a.name }}>{{ a.name }} · {{ a.city }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Departure time *</label><input type="datetime-local" name="departure_time" value="{{ form.departure_time or '' }}" required></div>
+      <div class="field"><label>Arrival time *</label><input type="datetime-local" name="arrival_time" value="{{ form.arrival_time or '' }}" required></div>
+      <div class="field"><label>Price (¥) *</label><input type="number" name="price" min="0" step="0.01" value="{{ form.price or '' }}" required></div>
+      <div class="field"><label>Airplane *</label>
+        <select name="airplane_id" required><option value="">Choose…</option>
+          {% for p in planes %}<option value="{{ p.id }}" {{ 'selected' if form.airplane_id == p.id|string }}>#{{ p.id }} · {{ p.seats }} seats</option>{% endfor %}</select>
+        {% if not planes %}<span class="hint">Your airline has no airplane yet. <a href="{{ url_for('staff.airplanes') }}">Add one first.</a></span>{% endif %}</div>
+      <div class="field"><label>Status *</label>
+        <select name="status">{% for s in statuses %}<option {{ 'selected' if (form.status or 'upcoming') == s }}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="field" style="justify-content:flex-end"><button class="btn">Create flight</button></div>
+    </div>
+  </form>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Upcoming flights · next 30 days</h2></div>
+  {% if upcoming %}
+  <div class="table-wrap"><table>
+    <tr><th>Flight</th><th>Route</th><th>Departure</th><th>Arrival</th><th class="num">Price</th><th>Plane</th><th>Status</th></tr>
+    {% for f in upcoming %}
+    <tr><td><b>{{ f.flight_num }}</b></td><td>{{ f.departure_airport }} → {{ f.arrival_airport }}</td><td>{{ f.departure_time|dt }}</td>
+      <td>{{ f.arrival_time|dt }}</td><td class="num">{{ f.price|money }}</td><td>#{{ f.airplane_id }}</td><td>{{ status_badge(f.status) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}{{ empty('takeoff', 'No flights in the next 30 days.') }}{% endif %}
+</div>
+{% endblock %}

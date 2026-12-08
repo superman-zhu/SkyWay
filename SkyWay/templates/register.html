@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="auth-split wide">
+  <aside class="auth-side">
+    <h2>Create your account</h2>
+    <p>Pick the account type that fits you. You can log in right after registering.</p>
+    <ul>
+      <li><span class="ic">{{ icon('ticket', 16) }}</span><span><b>Customer</b><br>search and buy tickets, track your spending</span></li>
+      <li><span class="ic">{{ icon('briefcase', 16) }}</span><span><b>Booking agent</b><br>book for customers and earn commission</span></li>
+      <li><span class="ic">{{ icon('takeoff', 16) }}</span><span><b>Airline staff</b><br>manage flights, planes and reports</span></li>
+    </ul>
+    <svg class="deco" width="280" height="280" viewBox="0 0 24 24" fill="#fff"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+  </aside>
+  <div class="auth-main">
+    <h1>Create an account</h1>
+    <p class="lead">Register as a customer, a booking agent or an airline staff member.</p>
+    <div class="tabs" data-tabs>
+      <a href="{{ url_for('register', role='customer') }}" data-slide class="{{ 'active' if role == 'customer' }}">Customer</a>
+      <a href="{{ url_for('register', role='agent') }}" data-slide class="{{ 'active' if role == 'agent' }}">Booking agent</a>
+      <a href="{{ url_for('register', role='staff') }}" data-slide class="{{ 'active' if role == 'staff' }}">Airline staff</a>
+    </div>
+    <div class="auth-viewport"><div class="auth-pane">
+    <form method="post" action="{{ url_for('register') }}">
+      <input type="hidden" name="role" value="{{ role }}">
+      <div class="fields two">
+      {% if role == 'customer' %}
+        <div class="field"><label>Email *</label><input type="email" name="email" value="{{ form.email or '' }}" required></div>
+        <div class="field"><label>Full name *</label><input name="name" value="{{ form.name or '' }}" required maxlength="50"></div>
+        <div class="field"><label>Building number</label><input name="building_number" value="{{ form.building_number or '' }}" maxlength="30"></div>
+        <div class="field"><label>Street</label><input name="street" value="{{ form.street or '' }}" maxlength="50"></div>
+        <div class="field"><label>City</label><input name="city" value="{{ form.city or '' }}" maxlength="50"></div>
+        <div class="field"><label>State</label><input name="state" value="{{ form.state or '' }}" maxlength="50"></div>
+        <div class="field"><label>Phone number</label><input name="phone_number" value="{{ form.phone_number or '' }}" maxlength="20"></div>
+        <div class="field"><label>Date of birth</label><input type="date" name="date_of_birth" value="{{ form.date_of_birth or '' }}"></div>
+        <div class="field"><label>Passport number</label><input name="passport_number" value="{{ form.passport_number or '' }}" maxlength="30"></div>
+        <div class="field"><label>Passport expiration</label><input type="date" name="passport_expiration" value="{{ form.passport_expiration or '' }}"></div>
+        <div class="field full"><label>Passport country</label><input name="passport_country" value="{{ form.passport_country or '' }}" maxlength="50"></div>
+      {% elif role == 'agent' %}
+        <div class="field"><label>Email *</label><input type="email" name="email" value="{{ form.email or '' }}" required></div>
+        <div class="field"><label>Booking agent ID *</label><input name="booking_agent_id" value="{{ form.booking_agent_id or '' }}" required inputmode="numeric" pattern="[0-9]+"><span class="hint">A unique number, e.g. 2001</span></div>
+        <div class="field full"><span class="hint">After registering, an airline Admin has to add you before you can sell that airline's tickets.</span></div>
+      {% else %}
+        <div class="field"><label>Username *</label><input name="username" value="{{ form.username or '' }}" required maxlength="50"></div>
+        <div class="field"><label>Airline *</label>
+          <select name="airline_name" required>
+            {% for a in airlines %}<option {{ 'selected' if form.airline_name == a.name }}>{{ a.name }}</option>{% endfor %}
+          </select></div>
+        <div class="field"><label>First name *</label><input name="first_name" value="{{ form.first_name or '' }}" required maxlength="50"></div>
+        <div class="field"><label>Last name *</label><input name="last_name" value="{{ form.last_name or '' }}" required maxlength="50"></div>
+        <div class="field full"><label>Date of birth</label><input type="date" name="date_of_birth" value="{{ form.date_of_birth or '' }}"><span class="hint">New staff have no permissions. An Admin of your airline can grant Admin or Operator.</span></div>
+      {% endif %}
+        <div class="field"><label>Password * <span class="muted">(min. 6 characters)</span></label><input type="password" name="password" required minlength="6"></div>
+        <div class="field"><label>Confirm password *</label><input type="password" name="confirm" required minlength="6"></div>
+        <div class="full"><button class="btn" style="width:100%">{{ icon('user', 16) }}Create account</button></div>
+      </div>
+    </form>
+    <p class="switch">Already registered? <a href="{{ url_for('login', role=role) }}">Log in</a></p>
+      </div></div>
+  </div>
+</div>
+{% endblock %}

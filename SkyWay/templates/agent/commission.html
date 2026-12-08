@@ -1,0 +1,28 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import date_range_form with context %}
+{% block title %}My commission{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>My commission</h1><p>You receive 10% of the ticket price for every ticket you sell.</p></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Past 30 days</h2></div>
+  <div class="grid g3">
+    <div class="stat amber"><span class="stat-ic">{{ icon('wallet', 20) }}</span><div class="label">Total commission</div><div class="value">{{ d_total|money }}</div></div>
+    <div class="stat green"><span class="stat-ic">{{ icon('trending', 20) }}</span><div class="label">Average per ticket</div><div class="value">{{ d_avg|money }}</div></div>
+    <div class="stat"><span class="stat-ic">{{ icon('ticket', 20) }}</span><div class="label">Tickets sold</div><div class="value">{{ d_tickets }}</div></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Custom date range</h2></div>
+  {{ date_range_form(url_for('agent.commission'), start, end) }}
+  {% if custom %}
+  <div class="grid g3" style="margin-top:1.1rem">
+    <div class="stat amber"><span class="stat-ic">{{ icon('wallet', 20) }}</span><div class="label">Total commission</div><div class="value">{{ r_total|money }}</div><div class="sub">{{ start }} → {{ end }}</div></div>
+    <div class="stat green"><span class="stat-ic">{{ icon('trending', 20) }}</span><div class="label">Average per ticket</div><div class="value">{{ r_avg|money }}</div></div>
+    <div class="stat"><span class="stat-ic">{{ icon('ticket', 20) }}</span><div class="label">Tickets sold</div><div class="value">{{ r_tickets }}</div></div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

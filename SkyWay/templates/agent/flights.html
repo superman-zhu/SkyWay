@@ -1,0 +1,45 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import status_badge, empty, airport_datalist with context %}
+{% block title %}My flights{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>My flights</h1><p>Flights you bought tickets for on behalf of customers.</p></div>
+  <div class="seg">
+    {% for w, lbl in [('upcoming', 'Upcoming'), ('past', 'Past'), ('all', 'All')] %}
+    <a href="{{ url_for('agent.flights', when=w) }}" class="{{ 'active' if when == w }}">{{ lbl }}</a>
+    {% endfor %}
+  </div>
+</div>
+<div class="card">
+  <form method="get">
+    <input type="hidden" name="when" value="{{ when }}">
+    <div class="form-row">
+      <div class="field"><label>Customer (name / email)</label><input name="customer" value="{{ customer }}"></div>
+      <div class="field"><label>From (city / airport)</label><input name="source" list="places" value="{{ source }}"></div>
+      <div class="field"><label>To (city / airport)</label><input name="destination" list="places" value="{{ destination }}"></div>
+      <div class="field" style="flex:0 1 160px"><label>Departure from</label><input type="date" name="start" value="{{ start or '' }}"></div>
+      <div class="field" style="flex:0 1 160px"><label>Departure to</label><input type="date" name="end" value="{{ end or '' }}"></div>
+      <div style="flex:0 0 auto"><button class="btn">Filter</button></div>
+      <div style="flex:0 0 auto"><a class="btn ghost" href="{{ url_for('agent.flights', when=when) }}">Clear</a></div>
+    </div>
+    {{ airport_datalist(airports) }}
+  </form>
+</div>
+<div class="card">
+  <div class="card-head"><h2>{{ flights|length }} booking(s)</h2></div>
+  {% if flights %}
+  <div class="table-wrap"><table>
+    <tr><th>Ticket</th><th>Customer</th><th>Flight</th><th>Route</th><th>Departure</th><th>Status</th><th>Bought</th><th class="num">Price</th><th class="num">Commission</th></tr>
+    {% for f in flights %}
+    <tr><td>#{{ f.ticket_id }}</td>
+      <td><b>{{ f.customer_name }}</b><br><span class="muted small">{{ f.customer_email }}</span></td>
+      <td>{{ f.airline_name }}<br><span class="muted small">Flight {{ f.flight_num }}</span></td>
+      <td>{{ f.departure_airport }} → {{ f.arrival_airport }}<br><span class="muted small">{{ f.departure_city }} → {{ f.arrival_city }}</span></td>
+      <td>{{ f.departure_time|dt }}</td><td>{{ status_badge(f.status) }}</td><td>{{ f.purchase_date|dt }}</td>
+      <td class="num">{{ f.price|money }}</td><td class="num"><b>{{ f.commission|money }}</b></td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}{{ empty('ticket', 'No bookings match these filters.') }}{% endif %}
+</div>
+{% endblock %}

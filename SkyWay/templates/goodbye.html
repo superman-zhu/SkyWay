@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Goodbye{% endblock %}
+{% block content %}
+<div class="card goodbye">
+  <div class="big">{{ icon('check-circle', 36) }}</div>
+  <h1>Goodbye{% if name %}, {{ name }}{% endif %}</h1>
+  <p class="muted">You have been logged out and your session has ended. Have a good flight.</p>
+  <div class="inline" style="justify-content:center;margin-top:1rem">
+    <a class="btn" href="{{ url_for('login') }}">{{ icon('key', 16) }}Log in again</a>
+    <a class="btn ghost" href="{{ url_for('index') }}">Back to home</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% from "icons.html" import icon %}
+{% macro status_badge(s) -%}
+<span class="badge st-{{ s }}">{{ s }}</span>
+{%- endmacro %}
+
+{% macro airport_datalist(airports) -%}
+<datalist id="places">
+  {% set cities = [] %}
+  {% for a in airports %}
+    <option value="{{ a.name }}">{{ a.city }}</option>
+    {% if a.city not in cities %}{% set _ = cities.append(a.city) %}{% endif %}
+  {% endfor %}
+  {% for c in cities %}<option value="{{ c }}">city</option>{% endfor %}
+</datalist>
+{%- endmacro %}
+
+{% macro search_form(action, airports, source='', destination='', day=None, button='Search flights') -%}
+<form method="get" action="{{ action }}">
+  <div class="form-row">
+    <div class="field">
+      <label>From (city or airport)</label>
+      <input name="source" list="places" value="{{ source }}" placeholder="e.g. Shanghai or PVG">
+    </div>
+    <div style="flex:0 0 auto"><button class="btn ghost icon-only" data-swap title="Swap" aria-label="Swap source and destination">{{ icon('swap', 18) }}</button></div>
+    <div class="field">
+      <label>To (city or airport)</label>
+      <input name="destination" list="places" value="{{ destination }}" placeholder="e.g. New York or JFK">
+    </div>
+    <div class="field" style="flex:0 1 180px">
+      <label>Departure date <span class="muted">(optional)</span></label>
+      <input type="date" name="date" value="{{ day or '' }}">
+    </div>
+    <div style="flex:0 0 auto"><button class="btn" type="submit">{{ icon('search', 16) }}{{ button }}</button></div>
+  </div>
+  {{ airport_datalist(airports) }}
+</form>
+{%- endmacro %}
+
+{# one flight as a card (boarding-pass style). mode: None (public), 'customer', 'agent', 'staff' #}
+{% macro flight_card(f, mode=None, agent_airlines=[], customers=[], extra='') -%}
+{% set left = f.seats - f.sold %}
+{% set pct = ((f.sold / f.seats) * 100)|round|int if f.seats else 100 %}
+<div class="flight">
+  <div class="who">
+    <div class="mono">{{ f.airline_name[0]|upper }}</div>
+    <div>
+      <div class="airline">{{ f.airline_name }}</div>
+      <div class="fno">Flight {{ f.flight_num }}</div>
+    </div>
+    <div>{{ status_badge(f.status) }}</div>
+  </div>
+  <div class="route">
+    <div class="pt">
+      <div class="time">{{ f.departure_time|hm }}</div>
+      <div class="code">{{ f.departure_airport }}</div>
+      <div class="city">{{ f.departure_city }}</div>
+      <div class="date">{{ f.departure_time|dmy }}</div>
+    </div>
+    <div class="path"><span class="dot a"></span><span class="dot b"></span><span class="plane">{{ icon('plane', 18) }}</span><span class="dur">{{ icon('clock', 12) }}{{ f|duration }}</span></div>
+    <div class="pt end">
+      <div class="time">{{ f.arrival_time|hm }}</div>
+      <div class="code">{{ f.arrival_airport }}</div>
+      <div class="city">{{ f.arrival_city }}</div>
+      <div class="date">{{ f.arrival_time|dmy }}</div>
+    </div>
+  </div>
+  <div class="buy">
+    <div class="price">{{ f.price|money }}</div>
+    <div class="seatbar {{ 'low' if left <= 5 else ('mid' if pct >= 80) }}"><span style="width:{{ pct if pct <= 100 else 100 }}%"></span></div>
+    <div class="seats {{ 'low' if left <= 5 }}">{{ left if left > 0 else 0 }} of {{ f.seats }} seats left</div>
+    {% if mode == 'customer' %}
+      {% if left > 0 %}
+      <form method="post" action="{{ url_for('customer.purchase') }}" onsubmit="return confirm('Buy a ticket for {{ f.airline_name }} {{ f.flight_num }} at {{ f.price|money }}?');">
+        <input type="hidden" name="airline_name" value="{{ f.airline_name }}">
+        <input type="hidden" name="flight_num" value="{{ f.flight_num }}">
+        <button class="btn sm">{{ icon('ticket', 15) }}Buy ticket</button>
+      </form>
+      {% else %}<button class="btn sm" disabled>Sold out</button>{% endif %}
+    {% elif mode == 'agent' %}
+      {% if f.airline_name not in agent_airlines %}
+        <span class="small muted">Not authorized for this airline</span>
+      {% elif left <= 0 %}
+        <button class="btn sm" disabled>Sold out</button>
+      {% else %}
+      <form method="post" action="{{ url_for('agent.purchase') }}" class="agent-buy">
+        <input type="hidden" name="airline_name" value="{{ f.airline_name }}">
+        <input type="hidden" name="flight_num" value="{{ f.flight_num }}">
+        <select name="customer_email" required>
+          <option value="">Customer…</option>
+          {% for c in customers %}<option value="{{ c.email }}">{{ c.name }} ({{ c.email }})</option>{% endfor %}
+        </select>
+        <button class="btn sm">Book</button>
+      </form>
+      {% endif %}
+    {% elif mode is none %}
+      <a class="btn sm ghost" href="{{ url_for('login') }}">Log in to book</a>
+    {% endif %}
+    {{ extra }}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro date_range_form(action, start, end, method='post', extra_note='') -%}
+<form method="{{ method }}" action="{{ action }}">
+  <div class="form-row">
+    <div class="field" style="flex:0 1 200px"><label>From</label><input type="date" name="start" value="{{ start }}"></div>
+    <div class="field" style="flex:0 1 200px"><label>To</label><input type="date" name="end" value="{{ end }}"></div>
+    <div style="flex:0 0 auto"><button class="btn">{{ icon('calendar', 16) }}Apply range</button></div>
+    <div style="flex:0 0 auto"><a class="btn ghost" href="{{ action }}">Reset</a></div>
+  </div>
+  {% if extra_note %}<p class="small muted" style="margin:.5rem 0 0">{{ extra_note }}</p>{% endif %}
+</form>
+{%- endmacro %}
+
+{% macro chart(cfg, small=False) -%}
+<div class="chart-box {{ 'sm' if small }}"><canvas data-chart='{{ cfg|tojson|forceescape }}'></canvas></div>
+{%- endmacro %}
+
+{% macro empty(ic, text) -%}
+<div class="empty"><div class="big">{{ icon(ic, 28) }}</div><div>{{ text }}</div></div>
+{%- endmacro %}

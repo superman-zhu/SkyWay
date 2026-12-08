@@ -1,0 +1,54 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import status_badge, empty with context %}
+{% block title %}Frequent customers{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Frequent customers</h1><p>Customers who flew {{ my_airline }} the most in the past year.</p></div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <div class="card-head"><h2>Most frequent customer · past year</h2></div>
+    {% if best %}
+      {% for b in best %}
+      <div class="feature" style="margin-bottom:.8rem">
+        <div class="ico" style="background:#fef3c7;color:#b45309">{{ icon('trophy', 20) }}</div>
+        <div><h3 style="margin:0">{{ b.name }}</h3><p>{{ b.email }} · <b>{{ b.tickets }}</b> tickets</p>
+          <a class="btn sm ghost" href="{{ url_for('staff.customers', email=b.email) }}">View flights</a></div>
+      </div>
+      {% endfor %}
+    {% else %}{{ empty('inbox', 'No tickets sold in the past year.') }}{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Top 5 · past year</h2></div>
+    {% if top %}
+    <table>
+      <tr><th>#</th><th>Customer</th><th class="num">Tickets</th><th></th></tr>
+      {% for r in top %}<tr><td><span class="rank r{{ loop.index }}">{{ loop.index }}</span></td><td><b>{{ r.name }}</b><br><span class="muted small">{{ r.email }}</span></td>
+        <td class="num">{{ r.tickets }}</td><td><a class="link-arrow" href="{{ url_for('staff.customers', email=r.email) }}">Flights{{ icon('arrow', 15) }}</a></td></tr>{% endfor %}
+    </table>
+    {% else %}{{ empty('inbox', 'No data.') }}{% endif %}
+  </div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Flights of a customer on {{ my_airline }}</h2></div>
+  <form method="get">
+    <div class="form-row">
+      <div class="field"><label>Customer</label>
+        <select name="email" required><option value="">Choose a customer…</option>
+          {% for c in all_customers %}<option value="{{ c.email }}" {{ 'selected' if c.email == email }}>{{ c.name }} ({{ c.email }})</option>{% endfor %}</select></div>
+      <div style="flex:0 0 auto"><button class="btn">Show flights</button></div>
+    </div>
+  </form>
+  {% if person %}
+  <h3 style="margin-top:1.2rem">{{ person.name }} · {{ taken|length }} flight(s) on {{ my_airline }}</h3>
+  {% if taken %}
+  <div class="table-wrap"><table>
+    <tr><th>Ticket</th><th>Flight</th><th>Route</th><th>Departure</th><th>Arrival</th><th>Status</th><th class="num">Price</th></tr>
+    {% for f in taken %}<tr><td>#{{ f.ticket_id }}</td><td><b>{{ f.flight_num }}</b></td><td>{{ f.departure_airport }} → {{ f.arrival_airport }}</td>
+      <td>{{ f.departure_time|dt }}</td><td>{{ f.arrival_time|dt }}</td><td>{{ status_badge(f.status) }}</td><td class="num">{{ f.price|money }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}{{ empty('ticket', 'This customer has no flights on your airline.') }}{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

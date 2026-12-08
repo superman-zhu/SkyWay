@@ -1,0 +1,24 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import flight_card, empty with context %}
+{% block title %}Passengers{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Passengers of flight {{ flight.flight_num }}</h1><p>All customers who hold a ticket on this flight.</p></div>
+  <a class="btn ghost" href="{{ url_for('staff.flights') }}">{{ icon('arrow-left', 16) }}Back to flights</a>
+</div>
+<div class="card">{{ flight_card(flight, 'staff') }}</div>
+<div class="card">
+  <div class="card-head"><h2>{{ customers|length }} passenger(s)</h2></div>
+  {% if customers %}
+  <div class="table-wrap"><table>
+    <tr><th>Ticket</th><th>Name</th><th>Email</th><th>Phone</th><th>Passport</th><th>Bought</th><th>Channel</th></tr>
+    {% for c in customers %}
+    <tr><td>#{{ c.ticket_id }}</td><td><b>{{ c.name }}</b></td><td>{{ c.email }}</td><td>{{ c.phone_number or '—' }}</td>
+      <td>{{ c.passport_number or '—' }}</td><td>{{ c.purchase_date|dt }}</td>
+      <td>{{ 'Agent: ' ~ c.booking_agent_email if c.booking_agent_email else 'Direct' }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}{{ empty('users', 'No tickets sold for this flight yet.') }}{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import flight_card, empty with context %}
+{% block title %}Flight status{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Flight status</h1><p>Look up a flight by its number and its departure or arrival date.</p></div>
+</div>
+<div class="card">
+  <form method="get">
+    <div class="form-row">
+      <div class="field" style="flex:0 1 170px"><label>Flight number</label><input name="flight_num" value="{{ num }}" placeholder="e.g. 585" required></div>
+      <div class="field"><label>Airline <span class="muted">(optional)</span></label>
+        <select name="airline"><option value="">Any airline</option>
+          {% for a in airlines %}<option {{ 'selected' if a.name == airline }}>{{ a.name }}</option>{% endfor %}
+        </select></div>
+      <div class="field" style="flex:0 1 190px"><label>Date type</label>
+        <select name="date_type">
+          <option value="departure" {{ 'selected' if date_type != 'arrival' }}>Departure date</option>
+          <option value="arrival" {{ 'selected' if date_type == 'arrival' }}>Arrival date</option>
+        </select></div>
+      <div class="field" style="flex:0 1 190px"><label>Date <span class="muted">(optional)</span></label><input type="date" name="date" value="{{ day or '' }}"></div>
+      <div style="flex:0 0 auto"><button class="btn">Check status</button></div>
+    </div>
+  </form>
+</div>
+{% if searched %}
+<div class="card">
+  <div class="card-head"><h2>Results</h2></div>
+  {% for f in flights %}{{ flight_card(f, 'status') }}{% else %}
+    {{ empty('search', 'No flight matches this number and date.') }}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

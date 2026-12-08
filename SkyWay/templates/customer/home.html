@@ -1,0 +1,35 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import search_form, status_badge, empty with context %}
+{% block title %}My home{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Hello, {{ display_name }}</h1><p>Here is an overview of your trips.</p></div>
+  <a class="btn" href="{{ url_for('customer.search') }}">Book a flight</a>
+</div>
+<div class="grid g3" style="margin-bottom:1.25rem">
+  <div class="stat"><span class="stat-ic">{{ icon('takeoff', 20) }}</span><div class="label">Upcoming trips</div><div class="value">{{ n_upcoming }}</div><div class="sub">flights after today</div></div>
+  <div class="stat amber"><span class="stat-ic">{{ icon('wallet', 20) }}</span><div class="label">Spent in the past year</div><div class="value">{{ year_total|money }}</div><div class="sub">{{ year_tickets }} ticket(s) bought</div></div>
+  <div class="stat green"><span class="stat-ic">{{ icon('ticket', 20) }}</span><div class="label">All tickets</div><div class="value">{{ count_all }}</div><div class="sub">since you joined</div></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Quick search</h2></div>
+  {{ search_form(url_for('customer.search'), airports) }}
+</div>
+<div class="card">
+  <div class="card-head"><h2>Next flights</h2><a class="link-arrow" href="{{ url_for('customer.flights') }}">See all my flights{{ icon('arrow', 15) }}</a></div>
+  {% if upcoming %}
+  <div class="table-wrap"><table>
+    <tr><th>Flight</th><th>Route</th><th>Departure</th><th>Arrival</th><th>Status</th><th class="num">Price</th></tr>
+    {% for f in upcoming %}
+    <tr>
+      <td><b>{{ f.airline_name }}</b><br><span class="muted small">#{{ f.flight_num }} · ticket {{ f.ticket_id }}</span></td>
+      <td>{{ f.departure_airport }} → {{ f.arrival_airport }}<br><span class="muted small">{{ f.departure_city }} → {{ f.arrival_city }}</span></td>
+      <td>{{ f.departure_time|dt }}</td><td>{{ f.arrival_time|dt }}</td>
+      <td>{{ status_badge(f.status) }}</td><td class="num">{{ f.price|money }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}{{ empty('luggage', 'No upcoming trips. Time to plan one!') }}{% endif %}
+</div>
+{% endblock %}

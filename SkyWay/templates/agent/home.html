@@ -1,0 +1,36 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import search_form, status_badge, empty with context %}
+{% block title %}Agent home{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Hello, {{ display_name }}</h1><p>Booking agent ID {{ agent.booking_agent_id }} · you earn 10% of each ticket price.</p></div>
+  <a class="btn" href="{{ url_for('agent.search') }}">Book for a customer</a>
+</div>
+{% if not airlines %}
+<div class="lock-note" style="margin-bottom:1.25rem">You do not work for any airline yet, so you cannot buy tickets. An Admin of an airline must add you first.</div>
+{% endif %}
+<div class="grid g4" style="margin-bottom:1.25rem">
+  <div class="stat amber"><span class="stat-ic">{{ icon('wallet', 20) }}</span><div class="label">Commission · 30 days</div><div class="value">{{ total|money }}</div></div>
+  <div class="stat"><span class="stat-ic">{{ icon('ticket', 20) }}</span><div class="label">Tickets · 30 days</div><div class="value">{{ tickets }}</div></div>
+  <div class="stat green"><span class="stat-ic">{{ icon('trending', 20) }}</span><div class="label">Avg per ticket</div><div class="value">{{ avg|money }}</div></div>
+  <div class="stat sky"><span class="stat-ic">{{ icon('building', 20) }}</span><div class="label">Airlines</div><div class="value">{{ airlines|length }}</div><div class="sub">{{ airlines|join(', ') or 'none' }}</div></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Quick search</h2></div>
+  {{ search_form(url_for('agent.search'), airports) }}
+</div>
+<div class="card">
+  <div class="card-head"><h2>Next flights you booked</h2><a class="link-arrow" href="{{ url_for('agent.flights') }}">See all{{ icon('arrow', 15) }}</a></div>
+  {% if upcoming %}
+  <div class="table-wrap"><table>
+    <tr><th>Customer</th><th>Flight</th><th>Route</th><th>Departure</th><th>Status</th></tr>
+    {% for f in upcoming %}
+    <tr><td><b>{{ f.customer_name }}</b><br><span class="muted small">{{ f.customer_email }}</span></td>
+      <td>{{ f.airline_name }} {{ f.flight_num }}</td><td>{{ f.departure_airport }} → {{ f.arrival_airport }}</td>
+      <td>{{ f.departure_time|dt }}</td><td>{{ status_badge(f.status) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}{{ empty('inbox', 'No upcoming bookings.') }}{% endif %}
+</div>
+{% endblock %}

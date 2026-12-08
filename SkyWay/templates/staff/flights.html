@@ -1,0 +1,56 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import status_badge, empty, airport_datalist with context %}
+{% block title %}Flights{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Flights &amp; status</h1>
+    <p>{{ 'Filtered flights of ' ~ my_airline if filtered else 'Upcoming flights of ' ~ my_airline ~ ' in the next 30 days (default view)' }}</p></div>
+  {% if is_admin %}<a class="btn" href="{{ url_for('staff.create_flight') }}">{{ icon('plus', 16) }}Create flight</a>{% endif %}
+</div>
+<div class="card">
+  <form method="get">
+    <div class="form-row">
+      <div class="field"><label>From (city / airport)</label><input name="source" list="places" value="{{ source }}"></div>
+      <div class="field"><label>To (city / airport)</label><input name="destination" list="places" value="{{ destination }}"></div>
+      <div class="field" style="flex:0 1 170px"><label>Departure from</label><input type="date" name="start" value="{{ start or '' }}"></div>
+      <div class="field" style="flex:0 1 170px"><label>Departure to</label><input type="date" name="end" value="{{ end or '' }}"></div>
+      <div style="flex:0 0 auto"><button class="btn">Search</button></div>
+      <div style="flex:0 0 auto"><a class="btn ghost" href="{{ url_for('staff.flights') }}">Next 30 days</a></div>
+    </div>
+    <p class="small muted" style="margin:.5rem 0 0">Use a past date range for previous flights, or leave "to" empty to see everything after a date.</p>
+    {{ airport_datalist(airports) }}
+  </form>
+</div>
+{% if not is_operator %}
+<div class="lock-note" style="margin-bottom:1.25rem">{{ icon('lock', 16) }}Changing a flight's status needs the <b>Operator</b> permission.</div>
+{% endif %}
+<div class="card">
+  <div class="card-head"><h2>{{ flights|length }} flight(s)</h2></div>
+  {% if flights %}
+  <div class="table-wrap"><table>
+    <tr><th>Flight</th><th>Route</th><th>Departure</th><th>Arrival</th><th class="num">Price</th><th>Sold</th><th>Status</th><th></th></tr>
+    {% for f in flights %}
+    <tr>
+      <td><b>{{ f.flight_num }}</b><br><span class="muted small">plane #{{ f.airplane_id }}</span></td>
+      <td>{{ f.departure_airport }} → {{ f.arrival_airport }}<br><span class="muted small">{{ f.departure_city }} → {{ f.arrival_city }}</span></td>
+      <td>{{ f.departure_time|dt }}</td><td>{{ f.arrival_time|dt }}</td>
+      <td class="num">{{ f.price|money }}</td><td>{{ f.sold }}/{{ f.seats }}</td>
+      <td>
+        {% if is_operator %}
+        <form method="post" action="{{ url_for('staff.change_status') }}" class="inline">
+          <input type="hidden" name="flight_num" value="{{ f.flight_num }}">
+          <select name="status" onchange="this.form.submit()">
+            {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == f.status }}>{{ s }}</option>{% endfor %}
+          </select>
+          <noscript><button class="btn sm">Save</button></noscript>
+        </form>
+        {% else %}{{ status_badge(f.status) }}{% endif %}
+      </td>
+      <td><a class="btn sm ghost" href="{{ url_for('staff.flight_customers', flight_num=f.flight_num) }}">Passengers</a></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}{{ empty('takeoff', 'No flights found.') }}{% endif %}
+</div>
+{% endblock %}

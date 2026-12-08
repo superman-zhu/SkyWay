@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block content %}
+{% set ep = request.endpoint or '' %}
+<div class="dash">
+  <aside class="sidebar">
+    {% if current_role == 'customer' %}
+      <div class="sec">Customer</div>
+      <a href="{{ url_for('customer.home') }}" class="{{ 'active' if ep == 'customer.home' }}"><span class="ic">{{ icon('grid') }}</span>Home</a>
+      <a href="{{ url_for('customer.flights') }}" class="{{ 'active' if ep == 'customer.flights' }}"><span class="ic">{{ icon('ticket') }}</span>My flights</a>
+      <a href="{{ url_for('customer.search') }}" class="{{ 'active' if ep == 'customer.search' }}"><span class="ic">{{ icon('search') }}</span>Search &amp; buy</a>
+      <a href="{{ url_for('assistant.page') }}" class="{{ 'active' if ep == 'assistant.page' }}"><span class="ic">{{ icon('sparkle') }}</span>AI assistant</a>
+      <a href="{{ url_for('customer.track_spending') }}" class="{{ 'active' if ep == 'customer.track_spending' }}"><span class="ic">{{ icon('chart') }}</span>Track my spending</a>
+    {% elif current_role == 'agent' %}
+      <div class="sec">Booking agent</div>
+      <a href="{{ url_for('agent.home') }}" class="{{ 'active' if ep == 'agent.home' }}"><span class="ic">{{ icon('grid') }}</span>Home</a>
+      <a href="{{ url_for('agent.flights') }}" class="{{ 'active' if ep == 'agent.flights' }}"><span class="ic">{{ icon('ticket') }}</span>My flights</a>
+      <a href="{{ url_for('agent.search') }}" class="{{ 'active' if ep == 'agent.search' }}"><span class="ic">{{ icon('search') }}</span>Search &amp; book</a>
+      <a href="{{ url_for('agent.commission') }}" class="{{ 'active' if ep == 'agent.commission' }}"><span class="ic">{{ icon('wallet') }}</span>My commission</a>
+      <a href="{{ url_for('agent.top_customers') }}" class="{{ 'active' if ep == 'agent.top_customers' }}"><span class="ic">{{ icon('trophy') }}</span>Top customers</a>
+    {% elif current_role == 'staff' %}
+      <div class="sec">{{ my_airline }}</div>
+      <a href="{{ url_for('staff.home') }}" class="{{ 'active' if ep == 'staff.home' }}"><span class="ic">{{ icon('grid') }}</span>Home</a>
+      <a href="{{ url_for('staff.flights') }}" class="{{ 'active' if ep in ('staff.flights', 'staff.flight_customers') }}"><span class="ic">{{ icon('takeoff') }}</span>Flights &amp; status</a>
+      <a href="{{ url_for('staff.create_flight') }}" class="{{ 'active' if ep == 'staff.create_flight' }}"><span class="ic">{{ icon('plus') }}</span>Create flight{% if not is_admin %}<span class="lock">{{ icon('lock', 14) }}</span>{% endif %}</a>
+      <a href="{{ url_for('staff.airplanes') }}" class="{{ 'active' if ep == 'staff.airplanes' }}"><span class="ic">{{ icon('plane') }}</span>Airplanes</a>
+      <a href="{{ url_for('staff.airports') }}" class="{{ 'active' if ep == 'staff.airports' }}"><span class="ic">{{ icon('building') }}</span>Airports</a>
+      <div class="sec">Insights</div>
+      <a href="{{ url_for('staff.agents') }}" class="{{ 'active' if ep == 'staff.agents' }}"><span class="ic">{{ icon('briefcase') }}</span>Booking agents</a>
+      <a href="{{ url_for('staff.customers') }}" class="{{ 'active' if ep == 'staff.customers' }}"><span class="ic">{{ icon('users') }}</span>Frequent customers</a>
+      <a href="{{ url_for('staff.reports') }}" class="{{ 'active' if ep == 'staff.reports' }}"><span class="ic">{{ icon('trending') }}</span>Ticket reports</a>
+      <a href="{{ url_for('staff.revenue') }}" class="{{ 'active' if ep == 'staff.revenue' }}"><span class="ic">{{ icon('pie') }}</span>Revenue comparison</a>
+      <a href="{{ url_for('staff.destinations') }}" class="{{ 'active' if ep == 'staff.destinations' }}"><span class="ic">{{ icon('pin') }}</span>Top destinations</a>
+      <div class="sec">Admin</div>
+      <a href="{{ url_for('staff.permissions') }}" class="{{ 'active' if ep == 'staff.permissions' }}"><span class="ic">{{ icon('key') }}</span>Permissions{% if not is_admin %}<span class="lock">{{ icon('lock', 14) }}</span>{% endif %}</a>
+    {% endif %}
+    <div class="sec">Account</div>
+    <a href="{{ url_for(current_role ~ '.profile') }}" class="{{ 'active' if ep.endswith('.profile') }}"><span class="ic">{{ icon('user') }}</span>My profile</a>
+    <a href="{{ url_for('logout') }}"><span class="ic">{{ icon('logout') }}</span>Log out</a>
+  </aside>
+  <section>
+    {% block page %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

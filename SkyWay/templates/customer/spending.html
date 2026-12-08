@@ -1,0 +1,22 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import date_range_form, chart with context %}
+{% block title %}Track my spending{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Track my spending</h1><p>Money spent on tickets, based on the purchase date.</p></div>
+</div>
+<div class="grid g3" style="margin-bottom:1.25rem">
+  <div class="stat amber"><span class="stat-ic">{{ icon('wallet', 20) }}</span><div class="label">Past year</div><div class="value">{{ year_total|money }}</div><div class="sub">{{ year_tickets }} ticket(s) in the last 365 days</div></div>
+  <div class="stat"><span class="stat-ic">{{ icon('calendar', 20) }}</span><div class="label">{{ 'Selected range' if custom else 'Last 6 months' }}</div><div class="value">{{ range_total|money }}</div><div class="sub">{{ start }} → {{ end }}</div></div>
+  <div class="stat green"><span class="stat-ic">{{ icon('ticket', 20) }}</span><div class="label">Tickets in range</div><div class="value">{{ range_tickets }}</div><div class="sub">average {{ (range_total / range_tickets if range_tickets else 0)|money }} each</div></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>Choose a date range</h2></div>
+  {{ date_range_form(url_for('customer.track_spending'), start, end, extra_note='By default the chart shows the last 6 months.') }}
+</div>
+<div class="card">
+  <div class="card-head"><h2>Month-wise spending</h2><span class="small muted">{{ start }} → {{ end }}</span></div>
+  {{ chart({'type': 'bar', 'labels': labels, 'values': values, 'label': 'Spent', 'money': True}) }}
+</div>
+{% endblock %}

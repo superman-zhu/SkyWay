@@ -1,0 +1,47 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% from "macros.html" import empty with context %}
+{% block title %}Booking agents{% endblock %}
+{% macro ranking(rows, value_label, money=False) %}
+  {% if rows %}
+  <table>
+    <tr><th>#</th><th>Agent</th><th class="num">{{ value_label }}</th></tr>
+    {% for r in rows %}
+    <tr><td><span class="rank r{{ loop.index }}">{{ loop.index }}</span></td>
+      <td><b>{{ r.email }}</b><br><span class="muted small">ID {{ r.booking_agent_id }}</span></td>
+      <td class="num">{{ r.commission|money if money else r.tickets }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}{{ empty('inbox', 'No sales in this period.') }}{% endif %}
+{% endmacro %}
+{% block page %}
+<div class="page-head">
+  <div><h1>Booking agents</h1><p>Top 5 agents selling {{ my_airline }} tickets, and the agents who work for your airline.</p></div>
+</div>
+<div class="grid g3">
+  <div class="card"><div class="card-head"><h2>Tickets · past month</h2></div>{{ ranking(month, 'Tickets') }}</div>
+  <div class="card"><div class="card-head"><h2>Tickets · past year</h2></div>{{ ranking(year, 'Tickets') }}</div>
+  <div class="card"><div class="card-head"><h2>Commission · past year</h2></div>{{ ranking(commission, 'Commission', True) }}</div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <div class="card-head"><h2>Add a booking agent</h2></div>
+    {% if is_admin %}
+    <form method="post">
+      <div class="form-row">
+        <div class="field"><label>Agent email</label>
+          <input name="email" type="email" list="agent-emails" required placeholder="agent@example.com">
+          <datalist id="agent-emails">{% for o in others %}<option value="{{ o.email }}">{% endfor %}</datalist>
+        </div>
+        <div style="flex:0 0 auto"><button class="btn">Add agent</button></div>
+      </div>
+      <p class="small muted" style="margin:.5rem 0 0">The agent must already be registered. After this, they can sell {{ my_airline }} tickets.</p>
+    </form>
+    {% else %}<div class="lock-note">{{ icon('lock', 16) }}Adding booking agents needs the <b>Admin</b> permission.</div>{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Agents working for {{ my_airline }}</h2></div>
+    {% for a in working %}<span class="pill on">{{ a.email }} · {{ a.booking_agent_id }}</span>{% else %}<p class="muted">No agents yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "dash.html" %}
+{% from "icons.html" import icon %}
+{% block title %}AI assistant{% endblock %}
+{% block page %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+<div class="page-head">
+  <div><h1>AI assistant</h1><p>Tell me where you want to go. I search the real flights in the database for you.</p></div>
+  <span class="mode-badge {{ 'on' if ai_on else 'off' }}" title="{{ 'Questions are understood by DeepSeek' if ai_on else 'No API key set: a simple rule-based parser is used' }}">
+    {{ icon('sparkle', 14) }}{{ 'DeepSeek' if ai_on else 'Basic mode' }}
+  </span>
+</div>
+
+<div class="card chat" id="chat" data-ask="{{ url_for('assistant.ask') }}">
+  <div class="chat-log" id="chat-log" aria-live="polite">
+    <div class="msg bot"><div class="bubble">Hi {{ display_name }}! Ask me things like:<br>
+      "明天上海到香港有没有空位？" or "Flights from Beijing to Tokyo under 3000".</div></div>
+  </div>
+  <div class="chips" id="chat-chips">
+    <button type="button" class="chip">明天上海到香港有没有空位？</button>
+    <button type="button" class="chip">Flights from Shanghai to Dubai, cheapest first</button>
+    <button type="button" class="chip">从北京到东京，3000 元以内</button>
+  </div>
+  <form class="chat-input" id="chat-form" autocomplete="off">
+    <input id="chat-text" maxlength="300" placeholder="Where do you want to fly?" required>
+    <button class="btn" id="chat-send">{{ icon('send', 16) }}Send</button>
+    <button type="button" class="btn ghost" id="chat-clear" title="Clear the conversation">Clear</button>
+  </form>
+  <p class="small muted chat-note">The model only reads your sentence and picks search settings. The flights, prices and seats shown always come from the database.</p>
+</div>
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}
